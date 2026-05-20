@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ImageSlider Component
 
-## Getting Started
+A reusable, modern image carousel built with React + TypeScript, Next.js Image, and TailwindCSS.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Image sliding
+- Autoplay support
+- Swipe gestures
+- Keyboard navigation
+- Pagination dots with dynamic window
+- Overlay content support
+- Accessibility support
+- Responsive design
+
+## Props
+
+### SliderImage
+
+```ts
+export interface SliderImage {
+  src: string;
+  alt?: string;
+  blurDataURL?: string;
+}
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### ImageSliderProps
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```ts
+export interface ImageSliderProps {
+  images: SliderImage[];
+  maxDots?: number;
+  autoPlay?: number;
+  aspectRatio?: string;
+  showCount?: boolean;
+  className?: string;
+  onIndexChange?: (index: number) => void;
+  overlayContent?: React.ReactNode;
+}
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Usage
 
-## Learn More
+```tsx
+<ImageSlider
+  images={[{ src: "/1.jpg" }, { src: "/2.jpg" }, { src: "/3.jpg" }]}
+  autoPlay={3000}
+  maxDots={5}
+  aspectRatio="aspect-[16/9]"
+  showCount
+/>
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Behavior
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Navigation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Arrow Left → Previous slide
+- Arrow Right → Next slide
 
-## Deploy on Vercel
+### Swipe
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Swipe left → Next slide
+- Swipe right → Previous slide
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Autoplay
+
+Automatically changes slides using interval if `autoPlay` is set.
+
+## Implementation Notes
+
+- Uses `translateX` for smooth transitions
+- Uses `useCallback` for optimized navigation
+- Uses `useRef` for interval and touch handling
+- Next.js Image optimization enabled with blur placeholder
+
+## Accessibility
+
+- aria-labels included
+- role="region" for slider
+- keyboard navigation enabled
+- alt text support for images
+
+## Suggested Improvements
+
+- Pause autoplay on hover
+- Add smooth directional animations
+- Add infinite loop cloning
+- Add lazy loading for non-visible slides

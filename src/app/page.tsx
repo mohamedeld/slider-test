@@ -42,14 +42,6 @@ const palaceVillaImages = [
     src: `https://images.unsplash.com/photo-1580587771525-78b9dba3b914${UNSPLASH_PARAMS}`,
     alt: "Palace Villa - Front",
   },
-  {
-    src: `https://images.unsplash.com/photo-1564013799919-ab600027ffc6${UNSPLASH_PARAMS}`,
-    alt: "Palace Villa - Side",
-  },
-  {
-    src: `https://images.unsplash.com/photo-1558618666-fcd25c85cd64${UNSPLASH_PARAMS}`,
-    alt: "Palace Villa - Back",
-  },
 ];
 
 const greenParkImages = [
