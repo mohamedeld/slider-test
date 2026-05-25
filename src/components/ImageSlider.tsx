@@ -2,22 +2,14 @@
 
 import React, { useRef } from "react";
 import Image from "next/image";
-import { Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { Swiper, SwiperSlide } from "swiper/react";
-import {
-  Navigation,
-  Pagination,
-  A11y,
-  Autoplay,
-  Keyboard,
-} from "swiper/modules";
+import { Navigation, A11y, Autoplay, Keyboard } from "swiper/modules";
 import type { Swiper as SwiperInstance } from "swiper";
 
 import "swiper/css";
 import "swiper/css/navigation";
-import "swiper/css/pagination";
 
 export interface SliderImage {
   src: string;
@@ -40,6 +32,37 @@ export interface ImageSliderProps {
   }) => React.ReactNode;
 }
 
+function getVisibleDots(
+  current: number,
+  total: number,
+  maxDots: number,
+): { index: number; role: "active" | "edge" | "normal" }[] {
+  if (total <= maxDots) {
+    return Array.from({ length: total }, (_, i) => ({
+      index: i,
+      role: i === current ? "active" : "normal",
+    }));
+  }
+
+  const half = Math.floor(maxDots / 2);
+  let start = Math.max(0, current - half);
+  const end = Math.min(total - 1, start + maxDots - 1);
+  start = Math.max(0, end - maxDots + 1);
+
+  return Array.from({ length: end - start + 1 }, (_, i) => {
+    const index = start + i;
+    const isFirst = i === 0;
+    const isLast = i === end - start;
+    const isActive = index === current;
+    const role: "active" | "edge" | "normal" = isActive
+      ? "active"
+      : (isFirst && start > 0) || (isLast && end < total - 1)
+        ? "edge"
+        : "normal";
+    return { index, role };
+  });
+}
+
 const ImageSlider: React.FC<ImageSliderProps> = ({
   images,
   autoPlay = 0,
@@ -48,6 +71,7 @@ const ImageSlider: React.FC<ImageSliderProps> = ({
   className,
   onIndexChange,
   overlayContent,
+  maxDots = 5,
   ShowCountContent,
 }) => {
   const [current, setCurrent] = React.useState(0);
@@ -56,33 +80,25 @@ const ImageSlider: React.FC<ImageSliderProps> = ({
 
   if (!total) return null;
 
+  const visibleDots = getVisibleDots(current, total, maxDots);
+
   return (
     <div
       className={cn(
         "group relative w-full overflow-hidden rounded-xl bg-black select-none",
         "[--swiper-navigation-size:26px]",
         "[--swiper-navigation-color:white]",
-        "[--swiper-pagination-color:white]",
-        "[--swiper-pagination-bullet-inactive-color:rgba(255,255,255,1)]",
-        "[--swiper-pagination-bullet-inactive-opacity:1]",
-        "[--swiper-pagination-bullet-size:9px]",
-        "[--swiper-pagination-bullet-horizontal-gap:3px]",
         aspectRatio,
         className,
       )}
     >
       <Swiper
-        modules={[Navigation, Pagination, A11y, Autoplay, Keyboard]}
+        modules={[Navigation, A11y, Autoplay, Keyboard]}
         spaceBetween={0}
         slidesPerView={1}
         navigation={{
           nextEl: ".swiper-btn-next",
           prevEl: ".swiper-btn-prev",
-        }}
-        pagination={{
-          clickable: true,
-          dynamicBullets: total > 5,
-          dynamicMainBullets: 3,
         }}
         keyboard={{ enabled: true }}
         autoplay={
@@ -134,6 +150,27 @@ const ImageSlider: React.FC<ImageSliderProps> = ({
         {overlayContent && (
           <div className="absolute bottom-10 left-0 right-0 z-20 px-4">
             {overlayContent}
+          </div>
+        )}
+
+        {/* Custom dot pagination */}
+        {total > 1 && (
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1">
+            {visibleDots.map(({ index, role }) => (
+              <button
+                key={index}
+                aria-label={`Go to slide ${index + 1}`}
+                onClick={() => swiperRef.current?.slideToLoop(index)}
+                className={cn(
+                  "rounded-full transition-all duration-300",
+                  role === "active"
+                    ? "bg-white w-5 h-[6px]"
+                    : role === "edge"
+                      ? "bg-white/50 w-[5px] h-[5px] scale-75"
+                      : "bg-white/60 w-[6px] h-[6px] hover:bg-white/90",
+                )}
+              />
+            ))}
           </div>
         )}
 
